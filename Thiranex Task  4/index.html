@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WeatherScope — Live Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <div class="orb"></div>
+
+  <div class="wrapper">
+
+    <!-- ── Header ── -->
+    <header>
+      <div>
+        <div class="logo">Weather<span>Scope</span></div>
+        <div class="tagline">Real-time atmospheric intelligence</div>
+      </div>
+      <div class="live-badge">
+        <div class="live-dot"></div>
+        LIVE DATA
+      </div>
+    </header>
+
+    <!-- ── Search Section ── -->
+    <section class="search-section">
+      <div class="search-bar">
+        <div class="search-icon">🔍</div>
+        <input
+          id="cityInput"
+          type="text"
+          placeholder="Enter city name… (e.g. Tokyo, Berlin, Mumbai)"
+          autocomplete="off"
+        />
+        <button id="searchBtn" onclick="handleSearch()">SEARCH</button>
+      </div>
+
+      <div class="quick-cities">
+        <span class="quick-label">Quick:</span>
+        <button class="city-chip" onclick="quickSearch('London')">London</button>
+        <button class="city-chip" onclick="quickSearch('New York')">New York</button>
+        <button class="city-chip" onclick="quickSearch('Tokyo')">Tokyo</button>
+        <button class="city-chip" onclick="quickSearch('Dubai')">Dubai</button>
+        <button class="city-chip" onclick="quickSearch('Hyderabad')">Hyderabad</button>
+        <button class="city-chip" onclick="quickSearch('Sydney')">Sydney</button>
+        <button class="city-chip" onclick="quickSearch('Paris')">Paris</button>
+      </div>
+    </section>
+
+    <!-- ── Dynamic Content Area (loading / error / empty states) ── -->
+    <div id="content">
+      <div class="state-box" id="emptyState">
+        <div class="state-icon">🌍</div>
+        <div class="state-title">Search for a city to begin</div>
+        <div class="state-sub">Enter any city name above or pick a quick option to load live weather data.</div>
+      </div>
+    </div>
+
+    <!-- ── Dashboard (hidden until data loads) ── -->
+    <div id="dashboard">
+
+      <!-- Hero Card -->
+      <div class="hero-card">
+        <div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="city-name" id="cityDisplay">—</div>
+            <span class="country-flag" id="countryFlag"></span>
+          </div>
+          <div class="location-line">
+            <svg width="12" height="14" fill="none" viewBox="0 0 12 14">
+              <path d="M6 0C3.24 0 1 2.24 1 5c0 3.75 5 9 5 9s5-5.25 5-9c0-2.76-2.24-5-5-5zm0 6.5C5.17 6.5 4.5 5.83 4.5 5S5.17 3.5 6 3.5 7.5 4.17 7.5 5 6.83 6.5 6 6.5z" fill="currentColor"/>
+            </svg>
+            <span id="coordDisplay">—</span>
+          </div>
+          <div class="weather-desc" id="weatherDesc">—</div>
+          <div class="temp-unit-toggle">
+            <button class="unit-btn active" id="celsiusBtn" onclick="switchUnit('C')">°C</button>
+            <button class="unit-btn" id="fahrenheitBtn" onclick="switchUnit('F')">°F</button>
+          </div>
+        </div>
+        <div class="temp-block">
+          <div class="weather-icon" id="weatherIcon">⛅</div>
+          <div class="temp-value" id="tempDisplay">—</div>
+          <div class="temp-feels" id="feelsDisplay">Feels like —</div>
+        </div>
+      </div>
+
+      <!-- Metrics Grid -->
+      <div class="metrics-grid">
+
+        <div class="metric-card">
+          <div class="metric-icon">💧</div>
+          <div class="metric-label">Humidity</div>
+          <div class="metric-value" id="humidityVal">—<span class="metric-unit">%</span></div>
+          <div class="metric-bar"><div class="metric-fill" id="humidityBar" style="width:0%"></div></div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon">🌬️</div>
+          <div class="metric-label">Wind Speed</div>
+          <div class="metric-value" id="windVal">—<span class="metric-unit"> km/h</span></div>
+          <div class="metric-bar"><div class="metric-fill" id="windBar" style="width:0%; background:var(--success)"></div></div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon">🧭</div>
+          <div class="metric-label">Wind Direction</div>
+          <div class="metric-value" id="windDir">—</div>
+          <div class="metric-bar"><div class="metric-fill" id="windDirBar" style="width:0%; background:var(--accent2)"></div></div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon">☁️</div>
+          <div class="metric-label">Cloud Cover</div>
+          <div class="metric-value" id="cloudVal">—<span class="metric-unit">%</span></div>
+          <div class="metric-bar"><div class="metric-fill" id="cloudBar" style="width:0%; background:var(--muted)"></div></div>
+        </div>
+
+      </div>
+
+      <!-- Sunrise / Sunset -->
+      <div class="sun-grid">
+        <div class="sun-card">
+          <div class="sun-icon">🌅</div>
+          <div>
+            <div class="sun-label">Sunrise</div>
+            <div class="sun-time" id="sunriseVal">—</div>
+          </div>
+        </div>
+        <div class="sun-card">
+          <div class="sun-icon">🌇</div>
+          <div>
+            <div class="sun-label">Sunset</div>
+            <div class="sun-time" id="sunsetVal">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Extra Metrics Row -->
+      <div class="extra-row">
+        <div class="extra-card">
+          <div>
+            <div class="extra-label">Visibility</div>
+            <div class="extra-value" id="visibilityVal">—</div>
+          </div>
+          <div class="extra-icon">👁️</div>
+        </div>
+        <div class="extra-card">
+          <div>
+            <div class="extra-label">Pressure</div>
+            <div class="extra-value" id="pressureVal">—</div>
+          </div>
+          <div class="extra-icon">🔵</div>
+        </div>
+        <div class="extra-card">
+          <div>
+            <div class="extra-label">Temp Min / Max</div>
+            <div class="extra-value" id="tempMinMax">—</div>
+          </div>
+          <div class="extra-icon">🌡️</div>
+        </div>
+        <div class="extra-card">
+          <div>
+            <div class="extra-label">Timezone</div>
+            <div class="extra-value" id="timezoneVal">—</div>
+          </div>
+          <div class="extra-icon">🕐</div>
+        </div>
+      </div>
+
+      <!-- Data Footer -->
+      <div class="data-footer">
+        <span>📡 Source: Open-Meteo API &amp; Geocoding &nbsp;|&nbsp; <span id="lastUpdated">—</span></span>
+        <button class="refresh-btn" id="refreshBtn" onclick="refreshData()">
+          <span id="refreshIcon">↺</span> Refresh
+        </button>
+      </div>
+
+    </div><!-- /#dashboard -->
+
+  </div><!-- /.wrapper -->
+
+  <script src="script.js"></script>
+</body>
+</html>
